@@ -1,0 +1,48 @@
+{
+  "name": "supportiq-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:local": "node -e \"require('node:fs').mkdirSync('.mongo-data',{recursive:true})\" && mongod --dbpath .mongo-data --bind_ip 127.0.0.1 --port 27017",
+    "demo": "npm --prefix ../client run build && node --import tsx scripts/demo.mjs",
+    "dev": "tsx watch src/server.ts",
+    "test": "tsx --import ./test/setup-env.ts --test test/*.test.ts",
+    "docs:export": "node --import tsx --import ./test/setup-env.ts scripts/export-openapi.mjs",
+    "test:performance": "node --import tsx --import ./test/setup-env.ts --test test/performance.local.ts",
+    "test:production": "node --import tsx --test test/production.smoke.ts",
+    "test:db": "tsx --import ./test/setup-env.ts --test --test-concurrency=1 test/*.integration.ts",
+    "secret:generate": "node -e \"console.log(require('node:crypto').randomBytes(32).toString('hex'))\"",
+    "admin:promote": "tsx src/scripts/promote-admin.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "node --enable-source-maps dist/server.js"
+  },
+  "devDependencies": {
+    "@types/busboy": "1.5.4",
+    "@types/cookie-parser": "1.4.10",
+    "@types/cors": "2.8.19",
+    "@types/express": "5.0.6",
+    "@types/jsonwebtoken": "9.0.10",
+    "@types/node": "22.20.8",
+    "socket.io-client": "4.8.4",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "bullmq": "6.7.16",
+    "busboy": "1.6.0",
+    "cookie-parser": "1.4.7",
+    "cors": "2.8.6",
+    "dotenv": "18.0.5",
+    "express": "5.2.1",
+    "express-rate-limit": "8.6.2",
+    "helmet": "9.0.0",
+    "ioredis": "6.2.0",
+    "jsonwebtoken": "9.0.3",
+    "mongoose": "9.9.5",
+    "socket.io": "4.8.4",
+    "zod": "4.6.5"
+  }
+}

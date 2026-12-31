@@ -1,0 +1,54 @@
+.ticket-filters { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:16px 20px; }
+.ticket-filters label { flex:1 1 170px; color:var(--soft); }
+.ticket-filters input { color:var(--ink); }
+.ticket-filters select { font-size:13px; min-height:43px; cursor:pointer; }
+.ticket-pager { display:flex; align-items:center; justify-content:flex-end; gap:10px; padding:12px 18px; font-size:13px; font-variant-numeric:tabular-nums; }
+.ticket-pager span { margin-right:auto; color:var(--soft); }
+.ticket-feedback { display:flex; flex-direction:column; align-items:center; gap:12px; padding:36px 16px; text-align:center; color:var(--soft); }
+.ticket-row { grid-template-columns:76px minmax(0,2.2fr) minmax(0,1.5fr) 80px 98px 75px; }
+.ticket-row .ticket-id { font-size:12px; font-variant-numeric:tabular-nums; }
+.ticket-row .ticket-subject small { margin-top:3px; }
+.status[data-value=Closed] { color:#545871; background:#eaeaf5; }
+.ticket-meta,.classification { display:flex; align-items:center; gap:12px; font-size:13px; }
+.ticket-meta { flex-wrap:wrap; gap:10px; }
+.ticket-meta small { margin-left:auto; }
+.classification { padding:11px 14px; background:var(--tint); color:var(--purple); border-radius:11px; font-weight:550; }
+.classification small { margin-top:2px; }
+.ticket-fields { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:14px; }
+.ticket-form { grid-template-columns:minmax(0,1fr); }
+.ticket-form input[readonly] { background:var(--canvas); }
+.ticket-details { overflow-wrap:anywhere; }
+.ticket-details h3 { font-size:16px; font-weight:600; }
+.ticket-details p { max-height:34vh; overflow:auto; }
+.ticket-saved { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--paper); border-radius:12px; box-shadow:0 6px 18px #2323442b; padding:12px 18px; font-weight:550; z-index:15; white-space:nowrap; pointer-events:none; }
+@media (min-width:781px) and (max-width:1260px) {
+  .dashboard .ticket-row { grid-template-columns:67px minmax(0,1.6fr) minmax(0,1.3fr) 66px 88px 64px; }
+}
+@media (max-width:780px) {
+  .dashboard .ticket-row { grid-template-columns:minmax(0,1fr) auto; }
+  .ticket-subject { grid-area:subject; }
+  .ticket-filters { padding:14px; gap:8px; }
+  .ticket-filters label { flex-basis:100%; }
+  .ticket-filters select { flex:1 1 112px; font-size:12px; padding-inline:7px; }
+  .ticket-form select.field { padding-inline:6px; }
+}
+@media (max-width:370px) {
+  .ticket-meta small { margin-left:0; }
+  .dashboard .page-tools .icon { min-width:27px; }
+  .dashboard .page-tools .control.primary { padding-inline:7px; }
+}
+.ticket-filters select { max-width:min(100%,185px); }
+@media(max-width:780px) {
+  .ticket-filters select { max-width:100%; min-width:0; }
+  .dashboard .ticket-row {
+    grid-template-areas:"subject state" "customer time" "id priority";
+    row-gap:8px;
+  }
+  .dashboard .ticket-row .priority { display:flex; grid-area:priority; justify-self:end; font-size:11px; }
+  .dashboard .ticket-row .ticket-id { display:block; grid-area:id; font-size:11px; }
+  .dashboard .metric .change small { font-size:10px; white-space:nowrap; }
+}
+@media(max-width:400px) {
+  .dashboard .metric .spark { width:32%; }
+  .ticket-form .field { font-size:16px; }
+}

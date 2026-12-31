@@ -1,0 +1,57 @@
+.cs-tabs { display:flex; gap:20px; border-bottom:1px solid var(--edge); }
+.cs-tabs button { font-size:14px; color:var(--soft); font-weight:600; padding:4px 0 11px; border-bottom:3px solid transparent; }
+.cs-tabs button[aria-pressed=true] { color:var(--purple); border-color:currentColor; }
+.cs-grid { display:grid; gap:18px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.cs-card { padding:21px 23px; min-width:0; }
+.cs-card p, .cs-row p { font-size:13px; }
+.cs-card legend { font-size:17px; font-weight:650; letter-spacing:-.025em; }
+.cs-stars, .cs-row, .cs-receipt, .cs-tone, .cs-bar, .cs-score, .cs-item span, .cs-item button { display:flex; align-items:center; gap:10px; }
+.cs-stars { margin-top:9px; color:var(--soft); flex-wrap:wrap; gap:4px; }
+.cs-stars label { position:relative; display:grid; place-items:center; width:42px; height:42px; border-radius:8px; }
+.cs-stars label:hover { background:var(--tint); }
+.cs-stars input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+.cs-stars label:focus-within { outline:2px solid var(--purple); }
+.cs-stars span { padding-left:8px; font-weight:550; }
+.cs-filled { fill:#ffbd41; color:#de9009; }
+.cs-comment { display:grid; gap:6px; font-weight:550; margin:16px 0; }
+.cs-comment textarea { width:100%; font-weight:400; resize:vertical; }
+.cs-receipt { align-items:flex-start; gap:13px; overflow-wrap:anywhere; }
+.cs-receipt svg { margin-top:2px; }
+.cs-row, .cs-axis { justify-content:space-between; flex-wrap:wrap; }
+.cs-empty { text-align:center; padding:45px 6%; }
+.cs-empty svg { margin:0 auto 10px; }
+.cs-empty p { max-width:480px; margin:5px auto; }
+.cs-score { flex-wrap:wrap; margin:13px 0; gap:16px; }
+.cs-score strong { font-size:36px; letter-spacing:-.05em; color:var(--purple); }
+.cs-bar { gap:6px; font-size:13px; margin-top:8px; font-variant-numeric:tabular-nums; }
+.cs-bar b { min-width:28px; text-align:right; }
+.cs-bar progress { appearance:none; min-width:0; flex:1; height:8px; border:0; border-radius:5px; background:var(--edge); overflow:hidden; margin-left:6px; }
+.cs-bar progress::-webkit-progress-bar { background:var(--edge); }
+.cs-bar progress::-webkit-progress-value { background:var(--purple); border-radius:5px; }
+.cs-bar progress::-moz-progress-bar { background:var(--purple); }
+.cs-plot { position:relative; height:134px; display:flex; margin:23px 0 0 42px; }
+.cs-guide { position:absolute; width:100%; border-top:1px dashed var(--edge); }
+.cs-guide span { position:absolute; right:calc(100% + 6px); transform:translateY(-55%); color:var(--soft); font-size:11px; }
+.cs-plot button { flex:1; display:flex; justify-content:center; align-items:end; position:relative; }
+.cs-plot button:hover, .cs-plot button:focus-visible { background:var(--tint); }
+.cs-plot button span { background:var(--purple); width:76%; min-height:4px; max-width:28px; border-radius:4px 4px 0 0; }
+.cs-plot button span[data-zero=true] { background:#e15065; }
+.cs-axis { display:flex; font-size:12px; color:var(--soft); margin:6px 0 12px 42px; }
+.cs-table { overflow:auto; max-height:300px; }
+.cs-table table { width:100%; font-size:13px; margin-top:14px; text-align:right; }
+.cs-table :is(td,th) { padding:10px 4px; border-bottom:1px solid var(--edge); }
+.cs-table :is(td,th):first-child { text-align:left; overflow-wrap:anywhere; max-width:145px; }
+.cs-table th { font-size:12px; color:var(--soft); font-weight:500; }
+.cs-tone { margin-top:12px; font-size:13px; }
+.cs-tone i { height:9px; width:9px; border-radius:50%; background:var(--soft); }
+.cs-tone i[data-tone=positive] { background:#16b78f; }
+.cs-tone i[data-tone=negative] { background:#e15065; }
+.cs-tone i[data-tone=neutral] { background:#639afb; }
+.cs-tone b { margin-left:auto; }
+.cs-item { margin-top:14px; padding-top:14px; border-top:1px solid var(--edge); }
+.cs-item button { color:var(--purple); text-align:left; font-weight:600; overflow-wrap:anywhere; min-width:0; }
+.cs-item button:hover { text-decoration:underline; }
+.cs-item span { font-size:13px; gap:5px; }
+.cs-card .cs-quote { margin:7px 0; color:var(--ink); white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; }
+@media(max-width:1020px) { .cs-grid { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:550px) { .cs-card { padding:16px; } .cs-tabs { gap:15px; } .cs-tabs button { font-size:13px; } .cs-stars span { width:100%; } .cs-table table { font-size:12px; } }

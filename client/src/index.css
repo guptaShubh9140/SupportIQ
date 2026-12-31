@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #1c1937;
+  --color-muted: #64647d;
+  --color-brand: #6946ed;
+  --color-line: #e6e5ef;
+}
+@layer base {
+  body { -webkit-font-smoothing: antialiased; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #9981ff; outline-offset: 3px; }
+  h2 { font-weight: 650; font-size: 1.5rem; line-height: 1.25; letter-spacing: -.04em; }
+}
+@layer components {
+  .shell { width: min(1120px, 90%); margin-inline: auto; }
+  .icon-button { @apply grid size-9 shrink-0 place-items-center rounded-full hover:bg-violet-100 hover:text-brand; }
+  .hero { min-height: clamp(320px, 25vw, 370px); background: radial-gradient(ellipse at 50% 5%,#f6f3ff,transparent 70%),linear-gradient(115deg,#dfdcff,#eceaff 55%,#dedbff); }
+  .hero::before, .hero::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; }
+  .hero::before {
+    background: radial-gradient(ellipse 10% 31% at 0 100%,#ffffff70 99%,transparent 100%),
+      radial-gradient(ellipse 8% 19% at 11% 102%,#ffffff70 99%,transparent 100%),
+      radial-gradient(ellipse 9% 13% at 22% 106%,#ffffff6b 99%,transparent 100%),
+      radial-gradient(ellipse 10% 24% at 99% 98%,#ffffff66 99%,transparent 100%),
+      radial-gradient(ellipse 10% 14% at 88% 101%,#ffffff63 99%,transparent 100%);
+  }
+  .hero::after {
+    background: radial-gradient(ellipse 9% 17% at 2% 102%,#fbfaff 99%,transparent 100%),
+      radial-gradient(ellipse 10% 10% at 13% 103%,#fbfaff 99%,transparent 100%),
+      radial-gradient(ellipse 13% 21% at 100% 105%,#fbfaff 99%,transparent 100%),
+      radial-gradient(ellipse 13% 11% at 86% 104%,#fbfaff 99%,transparent 100%);
+  }
+  .art { position: absolute; width:min(28%,420px); top:50%; transform:translateY(-50%); z-index:-1; }
+  .orbit { left:max(0px,50% - 760px); }
+  .mascot { right:max(0px,50% - 760px); }
+  .hero-content { max-width: min(620px, 52vw); }
+  .search { box-shadow: 0 12px 30px #5b42bd14, 0 2px 5px #50429c09; }
+  .search:focus-within { outline: 3px solid #ae9dfc; }
+  .dark .hero { background:linear-gradient(115deg,#242250,#302c60,#242250); }
+  .dark .hero::before, .dark .hero::after { opacity:.12; }
+  @media (max-width: 1190px) {
+    .hero-content p { text-wrap: balance; }
+    .hero { min-height: 300px; }
+  }
+  @media (max-width: 800px) {
+    .hero-content { max-width: 100%; padding-top: 90px; }
+    .hero { min-height: 325px; }
+    .art { width:150px; top:0; transform:none; }
+    .orbit { left:3%; top:-8px; }
+    .mascot { right:3%; top:-6px; }
+    .hero p { max-width: 320px; margin-inline:auto; }
+  }
+}

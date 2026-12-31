@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" fill="none">
+  <defs>
+    <linearGradient id="tile" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e1ddff"/></linearGradient>
+    <linearGradient id="planet" x2=".6" y2=".8"><stop stop-color="#ffebaf"/><stop offset="1" stop-color="#ff976f"/></linearGradient>
+    <path id="star" d="M0-11Q1-1 10 0 1 1 0 11-1 1-10 0-1-1 0-11Z"/>
+    <filter id="shade" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#281771" flood-opacity=".24"/></filter>
+  </defs>
+  <g stroke="#fff" transform="rotate(-24 300 219)">
+    <ellipse cx="300" cy="219" rx="269" ry="122" stroke-opacity=".38"/>
+    <ellipse cx="300" cy="219" rx="321" ry="165" stroke-opacity=".24" stroke-dasharray="5 8"/>
+    <circle cx="244" cy="99.5" r="4.5" fill="#f8efff"/>
+    <circle cx="385" cy="334.5" r="5" fill="#ffd57a" stroke="none"/>
+  </g>
+  <g fill="#fff">
+    <use href="#star" x="344" y="34"/><use href="#star" x="143" y="213"/>
+    <use href="#star" x="439" y="308"/><use href="#star" x="216" y="406"/>
+    <use href="#star" transform="translate(530 163) scale(.67)"/><use href="#star" transform="translate(63 102) scale(.6)"/>
+    <circle cx="377" cy="395" r="2.7"/><circle cx="110" cy="142" r="2.7"/><circle cx="493" cy="193" r="1.8"/>
+  </g>
+  <g transform="translate(479 102) rotate(13)" filter="url(#shade)">
+    <rect x="-37" y="-37" width="74" height="74" rx="22" fill="url(#tile)" stroke="#fff" stroke-width="2"/>
+    <path d="M-15 12C-27-1-17-19 0-19S27-1 15 12Q9 19-3 17L-17 22Z" fill="#7047ef"/>
+    <path d="M-9 0h.1M0 0h.1M9 0h.1" stroke="white" stroke-linecap="round" stroke-width="5"/>
+  </g>
+  <g transform="translate(111 315) rotate(-14)" filter="url(#shade)">
+    <rect x="-34" y="-34" width="68" height="68" rx="20" fill="url(#tile)" stroke="#fff" stroke-width="2"/>
+    <path d="M-20-12Q-20-15-17-15H17Q20-15 20-12V-6A6 6 0 0 0 20 6V12Q20 15 17 15H-17Q-20 15-20 12V6A6 6 0 0 0-20-6Z" fill="#6d50ed"/>
+    <path d="M6-14V14" stroke="white" stroke-width="2" stroke-dasharray="4 4"/>
+    <path d="M-11 0l4 4 7-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(491 352) rotate(-29)">
+    <circle r="23" fill="url(#planet)"/>
+    <path d="M-23-5C-56 4-29 9 0 9S56 4 23-5" stroke="#ffdd99" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+</svg>

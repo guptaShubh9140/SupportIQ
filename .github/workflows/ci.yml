@@ -1,0 +1,72 @@
+name: SupportIQ CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [client, server]
+    defaults:
+      run:
+        working-directory: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ${{ matrix.package }}/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  containers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    needs: verify
+    env:
+      COMPOSE_PROJECT_NAME: supportiq-ci
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Create a disposable Compose secret
+        run: |
+          secret=$(openssl rand -hex 32)
+          echo "::add-mask::$secret"
+          echo "JWT_ACCESS_SECRET=$secret" >> "$GITHUB_ENV"
+      - name: Validate Compose
+        run: docker compose config --quiet
+      - name: Run isolated MongoDB integration tests
+        run: |
+          docker build --target db-tests --tag supportiq-tests .
+          docker run --rm --network none supportiq-tests
+      - name: Build and start the production image
+        run: docker compose up --build --wait --wait-timeout 150
+      - name: Test the running application
+        run: node scripts/smoke.mjs --exercise
+      - name: Check Redis report caching and invalidation
+        run: docker compose exec -T app node --input-type=module < scripts/redis-check.mjs
+      - name: Show container status on failure
+        if: failure()
+        run: docker compose ps --all
+      - name: Remove CI containers and disposable data
+        if: always()
+        run: docker compose down --volumes --remove-orphans

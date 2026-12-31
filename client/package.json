@@ -1,0 +1,30 @@
+{
+  "name": "supportiq-client",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "node --experimental-strip-types --test test/auth.test.mjs test/workspaces.test.mjs test/tickets.test.mjs test/conversation.test.mjs test/inbox.test.mjs test/insights.test.mjs test/sla.test.mjs test/billing.test.mjs test/admin.test.mjs test/feedback.test.mjs test/workflows.test.mjs",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "lucide-react": "1.51.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "socket.io-client": "4.8.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "22.20.8",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "@vitejs/plugin-react": "5.1.2",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

@@ -1,0 +1,18 @@
+.file-picker { margin:4px 0 10px; }
+.file-controls { display:flex; align-items:center; gap:3px 14px; flex-wrap:wrap; }
+.file-controls small,.attachment-row small { font-size:12px; color:var(--soft); }
+.attachment-row {
+  display:flex; align-items:center; gap:8px; padding:4px 5px 4px 12px; margin-top:7px;
+  border:1px solid var(--edge); border-radius:10px; width:100%; max-width:440px; font-size:13px;
+}
+.attachment-row > svg { color:var(--purple); }
+.attachment-row > :not(span) { flex-shrink:0; }
+.attachment-row span { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.attachment-row .icon { width:32px; height:32px; min-height:32px; }
+.attachment-image { margin:auto; max-width:100%; max-height:65dvh; object-fit:contain; }
+.attachment-row .attachment-image { width:32px; height:32px; border-radius:5px; object-fit:cover; }
+@media(max-width:500px) {
+  .attachment-row { gap:3px; padding-left:6px; }
+  .attachment-row > svg { display:none; }
+  .attachment-row small { font-size:11px; }
+}

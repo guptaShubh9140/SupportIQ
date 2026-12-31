@@ -1,0 +1,24 @@
+.inbox-panel .email-link {
+  display:flex; align-items:center; gap:8px; width:100%; padding:8px 12px; color:var(--purple);
+  font-size:13px; font-weight:600; border-radius:9px;
+}
+.email-panel { color:var(--ink); font-size:13px; line-height:1.5; text-align:left; white-space:normal; }
+.email-panel header { padding:3px 2px 9px; gap:4px; }
+.email-panel header h2 { font-size:15px; font-weight:650; }
+.email-panel p,.email-row span { color:var(--soft); }
+.email-panel > p { margin:12px; }
+.email-choice { margin:9px 4px; padding:13px; background:var(--tint); border-radius:12px; }
+.email-choice p { margin:4px 0 10px; }
+.email-choice .email-check { display:flex; gap:7px; align-items:center; cursor:pointer; font-weight:550; }
+.email-check input { accent-color:var(--purple); width:16px; height:16px; }
+.email-choice input[type=text] {
+  width:100%; display:block; margin:9px 0; background:var(--paper); color:var(--ink);
+  padding:9px; border:1px solid var(--edge); border-radius:8px;
+}
+.email-panel h3 { padding:9px 12px 4px; font-weight:650; }
+.email-panel .email-row { display:grid; width:100%; padding:11px 12px; gap:3px; text-align:left; border-radius:9px; }
+.email-row + .email-row { border-top:1px solid var(--edge); }
+.email-panel .email-row:hover,.inbox-panel .email-link:hover { background:var(--tint); }
+.email-row small { color:var(--purple); font-weight:550; }
+.email-row small[data-state=failed] { color:#da3052; }
+.email-row span { font-size:12px; }

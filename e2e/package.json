@@ -1,0 +1,6 @@
+{
+  "name": "supportiq-e2e",
+  "private": true,
+  "scripts": { "test": "node portfolio.mjs" },
+  "dependencies": { "playwright-core": "1.66.1" }
+}

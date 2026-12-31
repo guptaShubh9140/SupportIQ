@@ -1,0 +1,30 @@
+import { randomBytes } from "node:crypto";
+
+// Tests never require a developer's real JWT secret.
+process.env.NODE_ENV = "test";
+process.env.SERVE_CLIENT = "false";
+process.env.TRUST_PROXY_HOPS = "0";
+process.env.BILLING_MODE = "demo";
+process.env.RAZORPAY_KEY_ID = "rzp_test_placeholder";
+process.env.RAZORPAY_KEY_SECRET = "fake-api-secret";
+process.env.RAZORPAY_WEBHOOK_SECRET = "fake-hook-secret";
+process.env.RAZORPAY_PRO_PLAN_ID = "plan_pro";
+process.env.RAZORPAY_ENTERPRISE_PLAN_ID = "plan_enterprise";
+process.env.EMAIL_MODE = "preview";
+process.env.EMAIL_FROM = "support@example.org";
+process.env.RESEND_API_KEY = "mock-resend-key";
+process.env.ATTACHMENT_STORAGE = "mongodb";
+process.env.CLOUDINARY_CLOUD_NAME = "test-cloud";
+process.env.CLOUDINARY_API_KEY = "mock-key";
+process.env.CLOUDINARY_API_SECRET = "mock-secret";
+delete process.env.REDIS_URL;
+delete process.env.REPORT_CACHE_URL;
+process.env.API_DOCS = "true";
+process.env.HTTP_LOGS = "false";
+process.env.KNOWLEDGE_PROVIDER = "local";
+process.env.REPLY_PROVIDER = "local";
+process.env.OPENAI_API_KEY = "";
+process.env.JWT_ACCESS_SECRET = randomBytes(32).toString("hex");
+process.env.REFRESH_COOKIE_SAME_SITE = "lax";
+process.env.ACCESS_TOKEN_TTL_SECONDS = "900";
+process.env.REFRESH_TOKEN_TTL_DAYS = "7";

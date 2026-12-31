@@ -1,0 +1,66 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "SupportIQ: Start portfolio demo",
+      "type": "shell",
+      "command": "npm",
+      "windows": { "command": "npm.cmd" },
+      "args": ["--prefix", "server", "run", "demo"],
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "SupportIQ: Test portfolio in Chrome",
+      "type": "shell",
+      "command": "npm",
+      "windows": { "command": "npm.cmd" },
+      "args": ["--prefix", "e2e", "test"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "SupportIQ: Benchmark local dashboard",
+      "type": "shell",
+      "command": "npm",
+      "windows": { "command": "npm.cmd" },
+      "args": ["run", "test:performance", "--prefix", "server"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "SupportIQ: Verify production build",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Build frontend", "Build backend", "Run production smoke test"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Build frontend",
+      "type": "shell",
+      "command": "npm",
+      "windows": { "command": "npm.cmd" },
+      "args": ["run", "build", "--prefix", "client"],
+      "problemMatcher": "$tsc",
+      "hide": true
+    },
+    {
+      "label": "Build backend",
+      "type": "shell",
+      "command": "npm",
+      "windows": { "command": "npm.cmd" },
+      "args": ["run", "build", "--prefix", "server"],
+      "problemMatcher": "$tsc",
+      "hide": true
+    },
+    {
+      "label": "Run production smoke test",
+      "type": "shell",
+      "command": "npm",
+      "windows": { "command": "npm.cmd" },
+      "args": ["run", "test:production", "--prefix", "server"],
+      "problemMatcher": [],
+      "hide": true
+    }
+  ]
+}

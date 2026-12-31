@@ -1,0 +1,151 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import test from "node:test";
+import { app } from "../src/app.js";
+import { initializeMembershipModel, OrganizationMembership } from "../src/models/organization-membership.model.js";
+import { initializeOrganizationModel, Organization } from "../src/models/organization.model.js";
+import { initializeSessionModel } from "../src/models/session.model.js";
+import { initializeTicketModel, Ticket } from "../src/models/ticket.model.js";
+import { initializeUserModel, createUser } from "../src/models/user.model.js";
+import { loginUser } from "../src/services/auth.service.js";
+import { startTestMongo } from "./helpers/local-mongo.js";
+
+test("shared ticket queue, claims, search, assignment, lifecycle and isolation", { timeout: 90000 }, async t => {
+  await startTestMongo(t);
+  await initializeUserModel();
+  await initializeSessionModel();
+  await initializeOrganizationModel();
+  await initializeMembershipModel();
+  await initializeTicketModel();
+  async function account(name: string) {
+    const input = { name, email: name + "@example.org", password: "sample-password-123" };
+    const user = await createUser(input);
+    const { data } = await loginUser({ email: user.email, password: input.password });
+    return { id: user.id as string, token: data.accessToken, email: user.email };
+  }
+  const owner = await account("owner");
+  const admin = await account("admin");
+  const alice = await account("alice");
+  const bob = await account("bob");
+  const org = await Organization.create({ ownerId: owner.id, name: "First", slug: "first" });
+  const other = await Organization.create({ ownerId: owner.id, name: "Second", slug: "second" });
+  for (const user of [alice, bob, admin]) {
+    await OrganizationMembership.create({ organizationId: org._id, userId: user.id, email: user.email,
+      role: user === admin ? "admin" : "agent", status: "active", invitedBy: owner.id });
+  }
+  const server = app.listen(0, "127.0.0.1");
+  t.after(async () => { await server[Symbol.asyncDispose](); });
+  await once(server, "listening");
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  const base = `http://127.0.0.1:${address.port}/api/organizations/`;
+  const request = (user: typeof owner | null, path = "", body?: unknown, tenant = org.id, method = body ? "PATCH" : "GET") =>
+    fetch(base + tenant + "/tickets" + path, {
+      method, headers: { ...(user && { authorization: "Bearer " + user.token }), "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  async function check(promise: Promise<Response>, status = 200) {
+    const response = await promise;
+    const json = await response.json();
+    assert.equal(response.status, status, JSON.stringify(json));
+    assert.equal(json.success, status < 400);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    return json.data;
+  }
+  const input = { subject: "Invoice (A+B)", description: "Missing receipt", requesterEmail: "Sam@Example.org" };
+  await check(request(null), 401);
+  await check(request(alice, "", undefined, other.id), 404);
+  await check(request(owner, "", { ...input, organizationId: other.id }, org.id, "POST"), 400);
+  const { ticket } = await check(request(alice, "", input, org.id, "POST"), 201);
+  assert.equal(ticket.status, "open");
+  assert.equal(ticket.priority, "medium");
+  assert.equal(ticket.prioritySource, "model");
+  assert.equal(ticket.classification.category, "billing");
+  assert.equal(ticket.classification.model, "tfidf-knn-v1");
+  assert.equal((await check(request(owner, "?category=billing&sentiment=neutral"))).pagination.total, 1);
+  await check(request(owner, "?category=unknown"), 400);
+  assert.equal(ticket.createdBy, alice.id);
+  assert.equal(ticket.requesterEmail, "sam@example.org");
+  const path = "/" + ticket.id;
+  await check(request(owner, path, undefined, other.id), 404);
+  await check(request(owner, path + "/classify", {}, other.id, "POST"), 404);
+  await check(request(alice, path + "/classify", {}, org.id, "POST"), 403);
+  await check(request(owner, path, { classification: { category: "billing" } }), 400);
+  await check(request(owner, path, { priority: "urgent" }, other.id), 404);
+  assert.equal((await check(request(owner, "?q=invoice", undefined, other.id))).pagination.total, 0);
+  const second = (await check(request(owner, "", input, other.id, "POST"), 201)).ticket;
+  await check(request(owner, "/" + second.id, { assigneeId: alice.id }, other.id), 400);
+  await check(request(admin, path, { status: "closed" }), 409);
+  await check(request(alice, path, { priority: "urgent" }), 403);
+  await check(request(bob, path, { assigneeId: alice.id }), 403);
+  const claims = await Promise.all([alice, bob].map(user => request(user, path, { assigneeId: user.id })));
+  assert.equal(claims.filter(r => r.ok).length, 1);
+  assert.ok(claims.some(r => [403, 409].includes(r.status)));
+  await Promise.all(claims.map(r => r.json()));
+  await check(request(admin, path, { assigneeId: null }));
+  await check(request(admin, path, { assigneeId: alice.id, priority: "high" }));
+  await check(request(bob, path, { status: "resolved" }), 403);
+  await check(request(alice, path, { status: "in_progress" }));
+  await check(request(admin, "", { ...input, subject: "Billing" }, org.id, "POST"), 201);
+  const filtered = await check(request(alice, "?q=a%2Bb&priority=high&status=in_progress&assigneeId=me"));
+  assert.deepEqual(await check(request(alice, "/counts")), { mine: 1, unassigned: 1, urgent: 1 });
+  assert.equal((await check(request(alice, "?view=mine&priority=high"))).pagination.total, 1);
+  assert.equal((await check(request(alice, "?view=urgent&priority=low"))).pagination.total, 0);
+  assert.equal(filtered.pagination.total, 1);
+  assert.equal(filtered.tickets[0].id, ticket.id);
+  assert.equal((await check(request(bob, "?assigneeId=unassigned"))).pagination.total, 1);
+  assert.equal((await check(request(bob, "?q=receipt&limit=1&page=2"))).pagination.totalPages, 2);
+  assert.equal((await check(request(owner, "?q=.*"))).pagination.total, 0);
+  await check(request(alice, path, { status: "pending" }));
+  const resolved = (await check(request(alice, path, { status: "resolved" }))).ticket;
+  assert.ok(resolved.resolvedAt);
+  assert.equal(resolved.resolvedBy, alice.id);
+  await check(request(admin, path, { assigneeId: bob.id }));
+  const closed = (await check(request(admin, path, { status: "closed" }))).ticket;
+  assert.equal(closed.resolvedBy, alice.id);
+  assert.equal(closed.resolvedAt, resolved.resolvedAt);
+  assert.ok(closed.closedAt);
+  assert.equal((await check(request(bob, "?view=mine"))).pagination.total, 0);
+  assert.equal((await check(request(owner, "/counts"))).urgent, 0);
+  const customers = await check(request(owner, "/customers"));
+  assert.equal(customers.pagination.total, 1);
+  assert.deepEqual(customers.customers[0], { email: "sam@example.org", total: 2, unresolved: 1, latestId: ticket.id });
+  const assigned = await check(request(admin, "", { ...input, assigneeId: alice.id }, org.id, "POST"), 201);
+  assert.equal(assigned.ticket.assigneeId, alice.id);
+  await check(request(alice, path, { status: "open" }), 403);
+  await check(request(admin, path, { priority: "low" }), 409);
+  await check(request(owner, path + "/classify", {}, org.id, "POST"), 409);
+  const reopened = (await check(request(owner, path, { status: "open" }))).ticket;
+  assert.equal(reopened.closedAt, null);
+  assert.equal(reopened.resolvedAt, null);
+  assert.equal(reopened.resolvedBy, null);
+  const outage = { subject: "Production outage", description: "Website down for all users. This is unacceptable." };
+  const edited = (await check(request(owner, path, outage))).ticket;
+  assert.equal(edited.classification.category, "technical");
+  assert.equal(edited.classification.sentiment, "negative");
+  assert.equal(edited.classification.suggestedPriority, "urgent");
+  assert.equal(edited.priority, "high");
+  assert.equal(edited.prioritySource, "manual");
+  const refreshed = await check(request(owner, path + "/classify", {}, org.id, "POST"));
+  assert.equal(refreshed.ticket.priority, "high");
+  const auto = (await check(request(owner, "", { ...input, ...outage }, org.id, "POST"), 201)).ticket;
+  assert.equal(auto.priority, "urgent");
+  const revised = (await check(request(owner, "/" + auto.id, { subject: "xyz", description: "qqq" }))).ticket;
+  assert.equal(revised.priority, "medium");
+  assert.equal(revised.classification.needsReview, true);
+  assert.ok((await check(request(owner, "?needsReview=true"))).tickets.some((item: {id: string}) => item.id === auto.id));
+  const manual = (await check(request(owner, "", { ...input, ...outage, priority: "low" }, org.id, "POST"), 201)).ticket;
+  assert.equal(manual.priority, "low");
+  assert.equal(manual.classification.suggestedPriority, "urgent");
+  // Simulate an older MongoDB record that predates classification.
+  await Ticket.updateOne({ _id: manual.id }, { $unset: { prioritySource: 1, classification: 1 } });
+  const legacy = (await check(request(owner, "/" + manual.id + "/classify", {}, org.id, "POST"))).ticket;
+  assert.equal(legacy.priority, "low");
+  assert.equal(legacy.classification.suggestedPriority, "urgent");
+  await OrganizationMembership.updateOne({ organizationId: org._id, userId: alice.id }, { status: "removed" });
+  await check(request(alice, path), 404);
+  await check(request(owner, path, { assigneeId: alice.id }), 400);
+  await Organization.updateOne({ _id: org._id }, { archivedAt: new Date() });
+  await check(request(owner, path), 409);
+  await check(request(owner, path, { status: "pending" }), 409);
+});
