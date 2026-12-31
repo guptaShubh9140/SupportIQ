@@ -1,0 +1,16 @@
+node_modules/
+server/.mongo-data/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+*.key
+*.pem
+*.pfx
+*.p12
+
+# Personal interview preparation stays in the local workspace.
+/docs/PORTFOLIO.md
