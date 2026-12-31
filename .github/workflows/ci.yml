@@ -32,6 +32,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Build the hosted preview
+        if: matrix.package == 'client'
+        run: npm run build:portfolio
 
   containers:
     runs-on: ubuntu-24.04

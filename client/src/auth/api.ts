@@ -13,6 +13,7 @@ const messages: Record<string, string> = {
   VALIDATION_ERROR: "Check your email address and the other details you entered.",
   RATE_LIMIT_EXCEEDED: "Too many attempts. Please try again later.",
   DATABASE_UNAVAILABLE: "The database is unavailable. Please try again later.",
+  SERVER_STARTING: "SupportIQ is temporarily unavailable. Wait a minute and try again.",
   UNTRUSTED_ORIGIN: "Sign-in is unavailable at this address. Open the configured SupportIQ site.",
 };
 
@@ -32,7 +33,10 @@ async function post<T>(path: string, body?: Credentials): Promise<T> {
     body: JSON.stringify(body ?? {}),
     signal: AbortSignal.timeout(15000),
   });
-  const result = await response.json();
+  if ([502, 503, 504].includes(response.status) && !response.headers.get("content-type")?.includes("application/json")) {
+    throw new AuthError("SERVER_STARTING");
+  }
+  const result = await response.json().catch(() => { throw new AuthError("INVALID_RESPONSE"); });
   if (!response.ok || !result.success) throw new AuthError(result.code);
   return result.data;
 }

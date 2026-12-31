@@ -127,10 +127,10 @@ function Gallery() {
   </section>;
 }
 
-type LandingProps = { preview: true; chooseRole?: never; enter?: never } |
-  { preview?: false; chooseRole: boolean; enter: Enter };
+type LandingProps = { preview: true; launcher?: (explore: () => void) => React.ReactNode; chooseRole?: never; enter?: never } |
+  { preview?: false; launcher?: never; chooseRole: boolean; enter: Enter };
 
-export default function Landing({ chooseRole, enter, preview }: LandingProps) {
+export default function Landing({ chooseRole, enter, preview, launcher }: LandingProps) {
   const [demo] = useState(localDemo);
   const tour = useRef<HTMLDivElement>(null);
   const explore = () => {
@@ -154,8 +154,10 @@ export default function Landing({ chooseRole, enter, preview }: LandingProps) {
           <span className="lp-kicker"><Zap size={14} fill="currentColor"/>AI-powered help desk</span>
           <h1>Give every ticket<br/><em>a clear next step.</em></h1>
           <p>Bring customer conversations into one inbox. Route requests, draft replies with AI and follow up before a deadline slips.</p>
-          <div className="lp-buttons">{cta}<button className="lp-secondary" onClick={explore}><Play size={15} fill="currentColor"/>Explore a ticket</button></div>
-          <small>{preview ? "Interactive preview with sample data. No account required." : demo ? "Local demo with four roles and disposable sample data." : "Already on a team? Sign in to open your workspace."}</small>
+          {launcher?.(explore) ?? <>
+            <div className="lp-buttons">{cta}<button className="lp-secondary" onClick={explore}><Play size={15} fill="currentColor"/>Explore a ticket</button></div>
+            <small>{preview ? "Interactive preview with sample data. No account required." : demo ? "Local demo with four roles and disposable sample data." : "Already on a team? Sign in to open your workspace."}</small>
+          </>}
         </div>
         <div ref={tour}><TicketPreview/></div>
       </div></section>

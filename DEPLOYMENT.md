@@ -85,6 +85,10 @@ These steps create external resources. Local setup does not publish the app.
 
 ## Public portfolio preview
 
+The hosted preview at `https://supportiq-preview.onrender.com/` also serves as a launch page. **Open live app** or the `?open=app` link starts a time-limited check of the production `/readyz` endpoint. It sends no cookies. Only a positive JSON readiness response opens the full site. After 90 seconds visitors can retry or continue the walkthrough. The preview never polls in the background to keep Render awake.
+
+For a different deployment, update both hosted origins in `client/src/portfolio.tsx`, `client/src/launch.ts` and `server/src/app.ts` together. The API continues to accept credentials only from the application origin. Verify the preview, launcher and direct app separately after deploys.
+
 For a static walkthrough, build from the repository root with `npm ci --prefix client && npm run build:portfolio --prefix client` and publish **only** `client/dist/portfolio`. The build reads three sample screenshots from `docs/screenshots`. Visitors can step through ticket routing, reply review and resolution and view the workspace screens. The preview has no backend, sign-in or persistence. Do not supply credentials.
 
 Use the Docker deployment above for the full application. Keep the four-role demo launcher on loopback.

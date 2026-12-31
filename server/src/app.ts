@@ -28,13 +28,18 @@ const limit = env.BODY_LIMIT_KB * 1024;
 app.disable("x-powered-by");
 app.use(observe);
 app.use(helmet());
-app.use(cors({ origin: [env.CLIENT_ORIGIN], credentials: true, exposedHeaders: ["X-Request-Id"] }));
 // Probe traffic must not consume the API rate limit or be throttled by users.
-app.get("/readyz", async (_req, res) => {
+// The public walkthrough only needs the readiness bit, never session credentials.
+const probeOrigins = [env.CLIENT_ORIGIN];
+if (env.CLIENT_ORIGIN === "https://supportiq-ixhp.onrender.com") {
+  probeOrigins.push("https://supportiq-preview.onrender.com");
+}
+app.get("/readyz", cors({ origin: probeOrigins }), async (_req, res) => {
   res.set("Cache-Control", "no-store");
   const ready = await databaseReady();
   res.status(ready ? 200 : 503).json({ ready });
 });
+app.use(cors({ origin: [env.CLIENT_ORIGIN], credentials: true, exposedHeaders: ["X-Request-Id"] }));
 app.use("/api", (_req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();

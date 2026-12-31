@@ -38,6 +38,11 @@ test("an invalid login surfaces a user-facing message", async t => {
     error instanceof AuthError && error.message.includes("Incorrect email or password"));
 });
 
+test("a gateway HTML response never leaks a JSON parse error into the sign-in form", async t => {
+  t.mock.method(globalThis, "fetch", async () => new Response("<html>Gateway</html>", { status: 502 }));
+  await assert.rejects(login(values), error => error instanceof AuthError && error.code === "SERVER_STARTING");
+});
+
 test("overlapping refreshes share one request and logout waits for rotation", async t => {
   const calls = [];
   const pending = Promise.withResolvers();
