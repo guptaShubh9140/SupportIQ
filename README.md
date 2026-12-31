@@ -2,6 +2,10 @@
 
 **AI-assisted customer support for teams** &nbsp; / &nbsp; React, TypeScript, Node.js, Express, MongoDB and Socket.IO
 
+[**Open the interactive preview**](https://supportiq-preview.onrender.com/) &nbsp; / &nbsp; [CI results](https://github.com/guptaShubh9140/SupportIQ/actions/workflows/ci.yml)
+
+Try the invoice ticket and browse the workspace screenshots using sample data. The public preview runs in your browser. For working accounts, real-time conversations and MongoDB, [run the four-role demo](#run-the-local-demo).
+
 A customer needs an invoice. SupportIQ classifies the request, routes it to the billing agent and retrieves an article for the agent to review. The customer sees the reply in real time. The team can track the resolution and the customer's rating without exposing internal notes.
 
 [Demo walkthrough](docs/DEMO.md) &nbsp; / &nbsp; [Architecture](docs/ARCHITECTURE.md) &nbsp; / &nbsp; [API reference](server/OPERATIONS.md) &nbsp; / &nbsp; [Deployment](DEPLOYMENT.md)
