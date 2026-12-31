@@ -2,9 +2,9 @@
 
 **AI-assisted customer support for teams** &nbsp; / &nbsp; React, TypeScript, Node.js, Express, MongoDB and Socket.IO
 
-[**Open the live app**](https://supportiq-preview.onrender.com/?open=app) &nbsp; / &nbsp; [Preview without signing in](https://supportiq-preview.onrender.com/) &nbsp; / &nbsp; [CI results](https://github.com/guptaShubh9140/SupportIQ/actions/workflows/ci.yml)
+[**Live app**](https://supportiq-ixhp.onrender.com/) &nbsp; / &nbsp; [Preview without signing in](https://supportiq-preview.onrender.com/) &nbsp; / &nbsp; [CI results](https://github.com/guptaShubh9140/SupportIQ/actions/workflows/ci.yml)
 
-The free server sleeps when idle. The launch page checks that the app and database are ready before opening the [full site](https://supportiq-ixhp.onrender.com/). Allow about a minute after a quiet period. You can cancel and explore the sample ticket at any time.
+The free server sleeps when idle. If the live app is slow to open or shows a 502 error, try the [launch page](https://supportiq-preview.onrender.com/?open=app). It checks that the app and database are ready while you explore a sample ticket.
 
 In the live app, select **Create workspace** to register, sign in and create your team. Accounts and tickets are stored in MongoDB Atlas. Use sample tickets and keep confidential information out of this portfolio deployment. Email delivery and payments are disabled.
 
