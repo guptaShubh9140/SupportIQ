@@ -104,21 +104,49 @@ const features = [
   [Clock3, "See what needs attention", "Track reply deadlines, escalations and satisfaction scores for each workspace."],
 ] as const;
 
-export default function Landing({ chooseRole, enter }: { chooseRole: boolean; enter: Enter }) {
+const repo = "https://github.com/guptaShubh9140/SupportIQ";
+const views = [
+  ["overview", "Overview", "Track open tickets, response times and resolution trends."],
+  ["ticket", "Agent inbox", "Compare a private note with a suggested reply and its source."],
+  ["feedback", "Feedback", "Review satisfaction scores and customer comments after resolution."],
+] as const;
+
+function Gallery() {
+  const [view, setView] = useState<typeof views[number]>(views[0]);
+  const src = "/screenshots/" + view[0] + ".png";
+  return <section className="lp-wrap lp-gallery" id="workspace" aria-label="Workspace screenshots">
+    <h2>Inside the workspace</h2>
+    <div role="group" aria-label="Choose a screenshot">
+      {views.map(item => <button key={item[0]} aria-pressed={view === item}
+        onClick={() => setView(item)}>{item[1]}</button>)}
+    </div>
+    <p aria-live="polite">{view[2]}</p>
+    <a href={src} target="_blank" rel="noopener noreferrer" aria-label={"Open full-size screenshot of " + view[1]}>
+      <img src={src} alt={view[1] + " with sample data"} loading="lazy"/>
+    </a>
+  </section>;
+}
+
+type LandingProps = { preview: true; chooseRole?: never; enter?: never } |
+  { preview?: false; chooseRole: boolean; enter: Enter };
+
+export default function Landing({ chooseRole, enter, preview }: LandingProps) {
   const [demo] = useState(localDemo);
   const tour = useRef<HTMLDivElement>(null);
   const explore = () => {
     tour.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     tour.current?.querySelector("button")?.focus({ preventScroll: true });
   };
-  const cta = <a className="lp-primary" href={demo ? "#/demo" : "#/register"}>
+  const cta = preview ? <a className="lp-primary" href="#workspace">View workspace<ArrowRight size={17}/></a>
+    : <a className="lp-primary" href={demo ? "#/demo" : "#/register"}>
     {demo ? "Try the demo" : "Create workspace"}<ArrowRight size={17}/></a>;
   return <div className="lp">
     <header><div className="lp-wrap lp-nav">
-      <a className="lp-logo" href="#/"><img src="/mark.svg" alt="" width="35"/>SupportIQ</a>
+      <a className="lp-logo" href={preview ? "#" : "#/"}><img src="/mark.svg" alt="" width="35"/>SupportIQ</a>
       <nav><button onClick={() => document.getElementById("features")?.scrollIntoView()}>Features</button>
-        <a href="#/help">Help Center <ArrowUpRight size={14}/></a></nav>
-      <a href="#/login">Sign in</a>{cta}
+        {preview ? <a href={repo + "/blob/main/docs/ARCHITECTURE.md"}>Architecture <ArrowUpRight size={14}/></a>
+          : <a href="#/help">Help Center <ArrowUpRight size={14}/></a>}</nav>
+      {preview ? <a href={repo}>GitHub <ArrowUpRight size={14}/></a> : <a href="#/login">Sign in</a>}{cta}
     </div></header>
     <main>
       <section className="lp-hero"><div className="lp-wrap lp-split">
@@ -127,15 +155,18 @@ export default function Landing({ chooseRole, enter }: { chooseRole: boolean; en
           <h1>Give every ticket<br/><em>a clear next step.</em></h1>
           <p>Bring customer conversations into one inbox. Route requests, draft replies with AI and follow up before a deadline slips.</p>
           <div className="lp-buttons">{cta}<button className="lp-secondary" onClick={explore}><Play size={15} fill="currentColor"/>Explore a ticket</button></div>
-          <small>{demo ? "Local demo with four roles and disposable sample data." : "Already on a team? Sign in to open your workspace."}</small>
+          <small>{preview ? "Interactive preview with sample data. No account required." : demo ? "Local demo with four roles and disposable sample data." : "Already on a team? Sign in to open your workspace."}</small>
         </div>
         <div ref={tour}><TicketPreview/></div>
       </div></section>
       <section className="lp-wrap lp-features" id="features" aria-label="Features">
         {features.map(([Icon, title, body]) => <article key={title}><span><Icon size={20}/></span><h2>{title}</h2><p>{body}</p></article>)}
       </section>
+      {preview && <Gallery/>}
     </main>
-    <footer><div className="lp-wrap"><span>SupportIQ</span><a href="#/help">Help Center</a><a href="#/login">Sign in</a></div></footer>
+    <footer><div className="lp-wrap"><span>SupportIQ</span>
+      {preview ? <><a href={repo + "#run-the-local-demo"}>Run locally</a><a href={repo}>GitHub</a></>
+        : <><a href="#/help">Help Center</a><a href="#/login">Sign in</a></>}</div></footer>
     {demo && chooseRole && <DemoDialog demo={demo} enter={enter}/>}
   </div>;
 }

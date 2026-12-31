@@ -7,6 +7,7 @@
     "dev": "vite",
     "test": "node --experimental-strip-types --test test/auth.test.mjs test/workspaces.test.mjs test/tickets.test.mjs test/conversation.test.mjs test/inbox.test.mjs test/insights.test.mjs test/sla.test.mjs test/billing.test.mjs test/admin.test.mjs test/feedback.test.mjs test/workflows.test.mjs",
     "build": "tsc --noEmit && vite build",
+    "build:portfolio": "tsc --noEmit && vite build --mode portfolio",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview"
   },

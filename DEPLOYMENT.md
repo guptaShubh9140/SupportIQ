@@ -83,6 +83,12 @@ These steps create external resources. Local setup does not publish the app.
 - **Authentication** - If refresh or live updates fail, check the exact HTTPS origin, host and proxy settings. Leave the production cookie Secure and HttpOnly.
 - **Rollback** - Pause automatic releases during an incident. Redeploy the last known good commit in Render, verify readiness and login, and revert the faulty change through GitHub before re-enabling releases. Rolling back code leaves database changes intact. Back up Atlas before incompatible data changes.
 
+## Public portfolio preview
+
+For a static walkthrough, build from the repository root with `npm ci --prefix client && npm run build:portfolio --prefix client` and publish **only** `client/dist/portfolio`. The build reads three sample screenshots from `docs/screenshots`. Visitors can step through ticket routing, reply review and resolution and view the workspace screens. The preview has no backend, sign-in or persistence. Do not supply credentials.
+
+Use the Docker deployment above for the full application. Keep the four-role demo launcher on loopback.
+
 ### References
 
 [Render Blueprint specification](https://render.com/docs/blueprint-spec) | [CI checks and deploys](https://render.com/docs/deploys) | [Render environment variables](https://render.com/docs/environment-variables) | [Free service limitations](https://render.com/docs/free) | [Compose startup order](https://docs.docker.com/compose/how-tos/startup-order/)
