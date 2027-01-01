@@ -35,6 +35,9 @@ jobs:
       - name: Build the hosted preview
         if: matrix.package == 'client'
         run: npm run build:portfolio
+      - name: Build the live homepage
+        if: matrix.package == 'client'
+        run: npm run build:live
 
   containers:
     runs-on: ubuntu-24.04

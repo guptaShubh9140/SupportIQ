@@ -29,10 +29,10 @@ app.disable("x-powered-by");
 app.use(observe);
 app.use(helmet());
 // Probe traffic must not consume the API rate limit or be throttled by users.
-// The public walkthrough only needs the readiness bit, never session credentials.
+// The two static pages only need the readiness bit, never session credentials.
 const probeOrigins = [env.CLIENT_ORIGIN];
 if (env.CLIENT_ORIGIN === "https://supportiq-ixhp.onrender.com") {
-  probeOrigins.push("https://supportiq-preview.onrender.com");
+  probeOrigins.push("https://supportiq-preview.onrender.com", "https://supportiq-live-desk.onrender.com");
 }
 app.get("/readyz", cors({ origin: probeOrigins }), async (_req, res) => {
   res.set("Cache-Control", "no-store");
