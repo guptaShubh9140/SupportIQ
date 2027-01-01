@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { validate } from "../src/auth/validation.ts";
 import { AuthError, login, logout, refresh } from "../src/auth/api.ts";
+import { appOrigin } from "../src/launch.ts";
 
 const values = {
   name: "Sam Test",
@@ -59,4 +60,27 @@ test("overlapping refreshes share one request and logout waits for rotation", as
   pending.resolve();
   await Promise.all(requests);
   assert.deepEqual(calls, ["/api/auth/refresh", "/api/auth/logout"]);
+});
+
+test("a returning visitor waits out gateway errors before sending credentials once", async t => {
+  globalThis.location = { origin: appOrigin };
+  t.after(() => { delete globalThis.location; });
+  const later = Date.now() + 20 * 60_000;
+  t.mock.method(Date, "now", () => later);
+  t.mock.method(globalThis, "setTimeout", callback => setImmediate(callback));
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    calls.push([url, options]);
+    if (calls.length === 1) return new Response("Bad Gateway", { status: 502 });
+    if (calls.length === 2) return Response.json({ ready: true });
+    return Response.json({ success: true, data: { user: { name: "Sam" } } });
+  });
+  const result = await login(values);
+  assert.equal(result.user.name, "Sam");
+  assert.deepEqual(calls.map(([url]) => url), [appOrigin + "/readyz", appOrigin + "/readyz", "/api/auth/login"]);
+  for (const [, options] of calls.slice(0, 2)) {
+    assert.equal(options.credentials, "omit");
+    assert.equal(options.body, undefined);
+  }
+  assert.equal(calls[2][1].method, "POST");
 });

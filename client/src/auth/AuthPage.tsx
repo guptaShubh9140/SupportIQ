@@ -56,9 +56,10 @@ export default function AuthPage({ returnTo, creating, notice, registeredEmail, 
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   const active = useRef(true);
+  const request = useRef<AbortController | null>(null);
   useEffect(() => {
     active.current = true;
-    return () => { active.current = false; };
+    return () => { active.current = false; request.current?.abort(); };
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -80,12 +81,14 @@ export default function AuthPage({ returnTo, creating, notice, registeredEmail, 
     }
 
     setBusy(true);
+    const controller = new AbortController();
+    request.current = controller;
     try {
       if (creating) {
-        const { user } = await register({ name, email, password });
+        const { user } = await register({ name, email, password }, controller.signal);
         if (active.current) onRegistered(user.email);
       } else {
-        const result = await login({ email, password });
+        const result = await login({ email, password }, controller.signal);
         if (active.current) onSignedIn(result);
       }
     } catch (error) {
