@@ -2,13 +2,13 @@
 
 **AI-assisted customer support for teams** &nbsp; / &nbsp; React, TypeScript, Node.js, Express, MongoDB and Socket.IO
 
-[**Live app**](https://supportiq-ixhp.onrender.com/) &nbsp; / &nbsp; [Preview without signing in](https://supportiq-preview.onrender.com/) &nbsp; / &nbsp; [CI results](https://github.com/guptaShubh9140/SupportIQ/actions/workflows/ci.yml)
+[**Live app**](https://supportiq-live-desk.onrender.com/) &nbsp; / &nbsp; [CI results](https://github.com/guptaShubh9140/SupportIQ/actions/workflows/ci.yml)
 
-The free server sleeps when idle. If the live app is slow to open or shows a 502 error, try the [launch page](https://supportiq-preview.onrender.com/?open=app). It checks that the app and database are ready while you explore a sample ticket.
+The homepage loads independently while the free server wakes up. Choose **Sign in** or **Create workspace** and the page opens automatically once the server and database are ready. After a period of inactivity, this can take about a minute.
 
 In the live app, select **Create workspace** to register, sign in and create your team. Accounts and tickets are stored in MongoDB Atlas. Use sample tickets and keep confidential information out of this portfolio deployment. Email delivery and payments are disabled.
 
-For a quick tour, try the invoice ticket and explore the screenshots in the preview. To switch among all four roles with disposable data, [run the local demo](#run-the-local-demo).
+For a quick tour, select **Explore a ticket** on the homepage. To switch among all four roles with disposable data, [run the local demo](#run-the-local-demo).
 
 A customer needs an invoice. SupportIQ classifies the request, routes it to the billing agent and retrieves an article for the agent to review. The customer sees the reply in real time. The team can track the resolution and the customer's rating without exposing internal notes.
 

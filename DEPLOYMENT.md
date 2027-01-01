@@ -83,6 +83,12 @@ These steps create external resources. Local setup does not publish the app.
 - **Authentication** - If refresh or live updates fail, check the exact HTTPS origin, host and proxy settings. Leave the production cookie Secure and HttpOnly.
 - **Rollback** - Pause automatic releases during an incident. Redeploy the last known good commit in Render, verify readiness and login, and revert the faulty change through GitHub before re-enabling releases. Rolling back code leaves database changes intact. Back up Atlas before incompatible data changes.
 
+## Live homepage
+
+Share [the live homepage](https://supportiq-live-desk.onrender.com/). Deploy it as a Render static site from the repository root using Node 22, build command `npm ci --prefix client && npm run build:live --prefix client` and publish directory `client/dist/live`. It needs no secrets.
+
+The homepage makes one anonymous readiness request on arrival. Sign-in, registration and help wait for a fresh positive `/readyz` response before navigating to the application. A timeout offers retry or cancel. The static origin never handles credentials. If the hostname changes, update the readiness allowlist and its test in the server, then verify both account links in a browser.
+
 ## Public portfolio preview
 
 The hosted preview at `https://supportiq-preview.onrender.com/` also serves as a launch page. **Open live app** or the `?open=app` link starts a time-limited check of the production `/readyz` endpoint. It sends no cookies. Only a positive JSON readiness response opens the full site. After 90 seconds visitors can retry or continue the walkthrough. The preview never polls in the background to keep Render awake.
